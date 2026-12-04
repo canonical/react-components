@@ -150,6 +150,30 @@ describe("MainTable", () => {
     expect(screen.getAllByRole("rowheader")[0].textContent).toEqual("Idle");
   });
 
+  it("can scroll to the top when changing the page", async () => {
+    const scrollTo = jest
+      .spyOn(window, "scrollTo")
+      .mockImplementation(() => undefined);
+    render(<MainTable paginate={2} rows={rows} scrollToTop />);
+    await userEvent.click(
+      screen.getByRole("button", { name: PaginationButtonLabel.Next }),
+    );
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    scrollTo.mockRestore();
+  });
+
+  it("does not scroll to the top when changing the page by default", async () => {
+    const scrollTo = jest
+      .spyOn(window, "scrollTo")
+      .mockImplementation(() => undefined);
+    render(<MainTable paginate={2} rows={rows} />);
+    await userEvent.click(
+      screen.getByRole("button", { name: PaginationButtonLabel.Next }),
+    );
+    expect(scrollTo).not.toHaveBeenCalled();
+    scrollTo.mockRestore();
+  });
+
   describe("sorting", () => {
     beforeEach(() => {
       headers[0].sortKey = "status";
@@ -399,6 +423,86 @@ describe("MainTable", () => {
       // can't target the caption using getByRole :(
       expect(screen.getByTestId("hidden-caption").textContent).toEqual(
         captionText,
+      );
+    });
+
+    it("renders auxiliary content for sortable headers and keeps sort behavior", async () => {
+      render(
+        <MainTable
+          headers={[
+            {
+              content: "Status",
+              sortKey: "status",
+              auxiliaryContent: <span data-testid="status-help">info</span>,
+            },
+            {
+              content: "Cores",
+              sortKey: "cores",
+              className: "u-align--right",
+            },
+          ]}
+          rows={[
+            {
+              columns: [
+                { content: "Ready", role: "rowheader" },
+                { content: 2, className: "u-align--right" },
+              ],
+              sortData: { status: "ready", cores: 2 },
+            },
+            {
+              columns: [
+                { content: "Waiting", role: "rowheader" },
+                { content: 1, className: "u-align--right" },
+              ],
+              sortData: { status: "waiting", cores: 1 },
+            },
+            {
+              columns: [
+                { content: "Idle", role: "rowheader" },
+                { content: 8, className: "u-align--right" },
+              ],
+              sortData: { status: "idle", cores: 8 },
+            },
+          ]}
+          sortable={true}
+        />,
+      );
+
+      const columnHeader = screen.getByRole("columnheader", {
+        name: /Status/i,
+      });
+      const auxiliaryNode = within(columnHeader).getByTestId("status-help");
+      const sortButton = within(columnHeader).getByRole("button", {
+        name: "Status",
+      });
+
+      expect(auxiliaryNode).toBeInTheDocument();
+      expect(sortButton).toBeInTheDocument();
+      expect(auxiliaryNode.parentElement).toBe(sortButton.parentElement);
+
+      const rowItems = screen.getAllByRole("row");
+      expect(within(rowItems[1]).getByRole("rowheader").textContent).toBe(
+        "Ready",
+      );
+      expect(within(rowItems[2]).getByRole("rowheader").textContent).toBe(
+        "Waiting",
+      );
+      expect(within(rowItems[3]).getByRole("rowheader").textContent).toBe(
+        "Idle",
+      );
+
+      await userEvent.click(
+        within(columnHeader).getByRole("button", { name: "Status" }),
+      );
+
+      expect(within(rowItems[1]).getByRole("rowheader").textContent).toBe(
+        "Idle",
+      );
+      expect(within(rowItems[2]).getByRole("rowheader").textContent).toBe(
+        "Ready",
+      );
+      expect(within(rowItems[3]).getByRole("rowheader").textContent).toBe(
+        "Waiting",
       );
     });
   });
