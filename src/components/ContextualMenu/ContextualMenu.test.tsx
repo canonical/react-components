@@ -1,8 +1,10 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import React from "react";
+import { createPortal } from "react-dom";
 
 import userEvent from "@testing-library/user-event";
 import Button from "../Button";
+import ConfirmationButton from "../ConfirmationButton";
 import ContextualMenu, { Label } from "./ContextualMenu";
 import { Label as DropdownLabel } from "./ContextualMenuDropdown/ContextualMenuDropdown";
 
@@ -302,6 +304,99 @@ describe("ContextualMenu ", () => {
     expect(screen.getByLabelText(DropdownLabel.Dropdown)).toBeInTheDocument();
   });
 
+  describe("outside clicks", () => {
+    const openMenu = async () => {
+      await userEvent.click(screen.getByRole("button", { name: "Toggle" }));
+      expect(screen.getByLabelText(DropdownLabel.Dropdown)).toBeInTheDocument();
+    };
+
+    it("closes the menu when clicking outside", async () => {
+      render(
+        <>
+          <button>Outside</button>
+          <ContextualMenu links={[]} toggleLabel="Toggle" />
+        </>,
+      );
+      await openMenu();
+      await userEvent.click(screen.getByRole("button", { name: "Outside" }));
+      expect(
+        screen.queryByLabelText(DropdownLabel.Dropdown),
+      ).not.toBeInTheDocument();
+    });
+
+    it("does not close the menu when clicking inside the dropdown", async () => {
+      render(
+        <ContextualMenu toggleLabel="Toggle">
+          <button>Inside</button>
+        </ContextualMenu>,
+      );
+      await openMenu();
+      await userEvent.click(screen.getByRole("button", { name: "Inside" }));
+      expect(screen.getByLabelText(DropdownLabel.Dropdown)).toBeInTheDocument();
+    });
+
+    it("does not close the menu when clicking inside content portalled out of the dropdown", async () => {
+      const Portalled = () =>
+        createPortal(<button>Inside portal</button>, document.body);
+      render(
+        <ContextualMenu toggleLabel="Toggle">
+          <Portalled />
+        </ContextualMenu>,
+      );
+      await openMenu();
+      await userEvent.click(
+        screen.getByRole("button", { name: "Inside portal" }),
+      );
+      expect(screen.getByLabelText(DropdownLabel.Dropdown)).toBeInTheDocument();
+    });
+
+    it("keeps a confirmation modal opened from the menu open when it is clicked", async () => {
+      render(
+        <ContextualMenu toggleLabel="Toggle">
+          <ConfirmationButton
+            confirmationModalProps={{
+              title: "Confirm delete",
+              confirmButtonLabel: "Delete",
+              onConfirm: jest.fn(),
+              children: "Are you sure?",
+            }}
+          >
+            Delete
+          </ConfirmationButton>
+        </ContextualMenu>,
+      );
+      await openMenu();
+      await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      await userEvent.click(screen.getByText("Are you sure?"));
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(screen.getByLabelText(DropdownLabel.Dropdown)).toBeInTheDocument();
+    });
+
+    it("does not close the menu on outside clicks when closeOnOutsideClick is false", async () => {
+      render(
+        <>
+          <button>Outside</button>
+          <ContextualMenu
+            closeOnOutsideClick={false}
+            links={[]}
+            toggleLabel="Toggle"
+          />
+        </>,
+      );
+      await openMenu();
+      await userEvent.click(screen.getByRole("button", { name: "Outside" }));
+      expect(screen.getByLabelText(DropdownLabel.Dropdown)).toBeInTheDocument();
+    });
+
+    it("ignores outside clicks that are not with the main button", async () => {
+      render(<ContextualMenu links={[]} toggleLabel="Toggle" />);
+      await openMenu();
+      fireEvent.mouseDown(document.body, { button: 2 });
+      expect(screen.getByLabelText(DropdownLabel.Dropdown)).toBeInTheDocument();
+    });
+  });
+
   describe("focus behavior", () => {
     const setup = (props = {}) => {
       const links = [0, 1, 2].map((i) => ({
@@ -368,6 +463,70 @@ describe("ContextualMenu ", () => {
       await user.click(toggle);
       jest.runOnlyPendingTimers();
 
+      expect(screen.getByTestId("item-0")).not.toHaveFocus();
+    });
+
+    it("routes Tab into the menu when it was opened by a mouse", async () => {
+      // A focusable element rendered after the menu: without routing, Tab
+      // walks the page instead of entering the open menu.
+      const links = [0, 1].map((i) => ({
+        "data-testid": `item-${i}`,
+        children: `Item ${i}`,
+      }));
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      render(
+        <>
+          <ContextualMenu
+            links={links}
+            dropdownProps={{ "data-testid": "dropdown" }}
+            toggleLabel={<span>toggle</span>}
+          />
+          <button data-testid="after" type="button">
+            after
+          </button>
+        </>,
+      );
+      const toggle = screen.getByRole("button", { name: /toggle/i });
+
+      await user.click(toggle);
+      jest.runOnlyPendingTimers();
+
+      expect(screen.getByTestId("item-0")).not.toHaveFocus();
+
+      await user.tab();
+      expect(screen.getByTestId("item-0")).toHaveFocus();
+      expect(screen.getByTestId("after")).not.toHaveFocus();
+    });
+
+    it("leaves Shift+Tab on the toggle alone", async () => {
+      // A focusable element rendered before the menu: Shift+Tab on the toggle
+      // must walk backwards out of the component, not jump forward into it.
+      const links = [0, 1].map((i) => ({
+        "data-testid": `item-${i}`,
+        children: `Item ${i}`,
+      }));
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      render(
+        <>
+          <button data-testid="before" type="button">
+            before
+          </button>
+          <ContextualMenu
+            links={links}
+            dropdownProps={{ "data-testid": "dropdown" }}
+            toggleLabel={<span>toggle</span>}
+          />
+        </>,
+      );
+      const toggle = screen.getByRole("button", { name: /toggle/i });
+
+      await user.click(toggle);
+      jest.runOnlyPendingTimers();
+
+      expect(toggle).toHaveFocus();
+
+      await user.tab({ shift: true });
+      expect(screen.getByTestId("before")).toHaveFocus();
       expect(screen.getByTestId("item-0")).not.toHaveFocus();
     });
 

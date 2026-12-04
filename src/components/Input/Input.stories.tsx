@@ -98,6 +98,17 @@ export const Disabled: Story = {
   },
 };
 
+export const ReadOnly: Story = {
+  args: {
+    type: "text",
+    defaultValue: "example@canonical.com",
+    readOnly: true,
+    label: "Email address",
+  },
+
+  name: "Read only",
+};
+
 export const Error: Story = {
   name: "Error",
 
