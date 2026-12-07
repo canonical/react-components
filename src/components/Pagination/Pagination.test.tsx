@@ -35,6 +35,30 @@ describe("<Pagination />", () => {
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
+  it("removes numbered pagination when the results become empty", () => {
+    const paginate = jest.fn();
+    const { rerender } = render(
+      <Pagination
+        itemsPerPage={10}
+        totalItems={20}
+        paginate={paginate}
+        currentPage={1}
+      />,
+    );
+    expect(screen.getByRole("navigation")).toBeInTheDocument();
+
+    rerender(
+      <Pagination
+        itemsPerPage={10}
+        totalItems={0}
+        paginate={paginate}
+        currentPage={1}
+      />,
+    );
+
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  });
+
   it("renders a simple numbered paginator with back and forward arrows if only five pages or less", () => {
     render(
       <Pagination
