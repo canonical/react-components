@@ -24,6 +24,19 @@ describe("Textarea ", () => {
     expect(textarea).toHaveValue("abc");
   });
 
+  it("does not keep text typed into an empty controlled textarea", async () => {
+    const onChange = jest.fn();
+    const { rerender } = render(<Textarea value="" onChange={onChange} />);
+    const textarea = screen.getByRole("textbox");
+    await userEvent.type(textarea, "d");
+    expect(onChange).toHaveBeenCalled();
+    expect(textarea).toHaveValue("");
+    // The parent never accepted the keystroke, so it must not show up if
+    // the value is dropped later.
+    rerender(<Textarea onChange={onChange} />);
+    expect(textarea).toHaveValue("");
+  });
+
   it("renders", () => {
     const { container } = render(
       <Textarea id="test-id" wrapperClassName="textarea" />,
