@@ -1,4 +1,4 @@
-import React, { useId } from "react";
+import React, { useId, useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import type { Headings } from "types";
@@ -50,6 +50,18 @@ const AccordionSection = ({
   const key = sectionKey || sectionId;
   const isExpanded = expanded === key;
   const Title = titleElement || "div";
+  const tabRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  // Hiding a panel that contains focus traps keyboard and assistive technology
+  // users inside hidden content, so move focus to the section's tab first. This
+  // needs to be a layout effect so it runs before the browser checks the
+  // aria-hidden change.
+  useLayoutEffect(() => {
+    if (!isExpanded && panelRef.current?.contains(document.activeElement)) {
+      tabRef.current?.focus();
+    }
+  }, [isExpanded]);
 
   return (
     <li className="p-accordion__group">
@@ -63,6 +75,7 @@ const AccordionSection = ({
           aria-expanded={isExpanded ? "true" : "false"}
           className="p-accordion__tab"
           id={tabId}
+          ref={tabRef}
           onClick={() => {
             if (isExpanded) {
               setExpanded(null, null);
@@ -82,6 +95,7 @@ const AccordionSection = ({
         aria-labelledby={tabId}
         className="p-accordion__panel"
         id={sectionId}
+        ref={panelRef}
         role="tabpanel"
       >
         {content}
