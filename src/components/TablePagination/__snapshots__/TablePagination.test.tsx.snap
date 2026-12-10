@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`<TablePagination /> renders table pagination and matches the snapshot 1`] = `
 <div
@@ -7,7 +7,7 @@ exports[`<TablePagination /> renders table pagination and matches the snapshot 1
 >
   <div
     class="description"
-    id="pagination-description"
+    id="pagination-description-_r_0_"
   >
     Showing all 5 items
   </div>
@@ -25,7 +25,7 @@ exports[`<TablePagination /> renders table pagination and matches the snapshot 1
   >
     <label
       class="u-off-screen p-form__label"
-      for="paginationPageInput"
+      for="paginationPageInput-_r_0_"
     >
       Page number
     </label>
@@ -36,7 +36,7 @@ exports[`<TablePagination /> renders table pagination and matches the snapshot 1
         aria-invalid="false"
         class="p-form-validation__input u-no-margin--bottom pagination-input"
         disabled=""
-        id="paginationPageInput"
+        id="paginationPageInput-_r_0_"
         max="1"
         min="1"
         type="number"
@@ -65,7 +65,7 @@ exports[`<TablePagination /> renders table pagination and matches the snapshot 1
   >
     <label
       class="u-off-screen p-form__label"
-      for="itemsPerPage"
+      for="itemsPerPage-_r_0_"
     >
       Items per page
     </label>
@@ -79,7 +79,7 @@ exports[`<TablePagination /> renders table pagination and matches the snapshot 1
           aria-describedby=""
           aria-invalid="false"
           class="p-form-validation__input u-no-margin--bottom"
-          id="itemsPerPage"
+          id="itemsPerPage-_r_0_"
         >
           <option
             value="50"

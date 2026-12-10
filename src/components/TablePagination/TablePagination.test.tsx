@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import TablePagination from "./TablePagination";
 import userEvent from "@testing-library/user-event";
 
@@ -34,6 +34,47 @@ describe("<TablePagination />", () => {
     expect(screen.getByRole("navigation")).toHaveTextContent(
       "Showing 1 out of 5 items",
     );
+  });
+
+  it("gives each instance its own ids when multiple are rendered", () => {
+    const { container } = render(
+      <>
+        <TablePagination data={dummyData} />
+        <TablePagination data={dummyData} />
+      </>,
+    );
+
+    expect(
+      screen.getAllByRole("combobox", { name: "Items per page" }),
+    ).toHaveLength(2);
+    expect(
+      screen.getAllByRole("spinbutton", { name: "Page number" }),
+    ).toHaveLength(2);
+    const ids = Array.from(container.querySelectorAll("[id]"), ({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("measures its own description when multiple are rendered", () => {
+    const { container } = render(
+      <>
+        <TablePagination data={dummyData} />
+        <TablePagination data={dummyData} />
+      </>,
+    );
+    const [wide, narrow] = container.querySelectorAll(".description");
+    jest
+      .spyOn(wide, "getBoundingClientRect")
+      .mockReturnValue({ width: 300 } as DOMRect);
+    jest
+      .spyOn(narrow, "getBoundingClientRect")
+      .mockReturnValue({ width: 100 } as DOMRect);
+
+    act(() => {
+      window.dispatchEvent(new Event("resize"));
+    });
+
+    expect(wide).toHaveTextContent("Showing all 5 items");
+    expect(narrow).toHaveTextContent("5 out of 5");
   });
 
   it("has correct per page setting when changed", async () => {
