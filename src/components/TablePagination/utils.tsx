@@ -1,11 +1,17 @@
-import { Children, ReactNode, cloneElement, useEffect, useState } from "react";
+import {
+  Children,
+  ReactNode,
+  RefObject,
+  cloneElement,
+  useEffect,
+  useState,
+} from "react";
 
 /**
  * Determine if we are working with a small screen.
  * 'small screen' in this case is relative to the width of the description div
  */
-export const figureSmallScreen = () => {
-  const descriptionElement = document.getElementById("pagination-description");
+export const figureSmallScreen = (descriptionElement: HTMLElement | null) => {
   if (!descriptionElement) {
     return true;
   }
@@ -74,17 +80,19 @@ export const getDescription = ({
   }`;
 };
 
-export const useFigureSmallScreen = () => {
+export const useFigureSmallScreen = (
+  descriptionRef: RefObject<HTMLElement | null>,
+) => {
   const [isSmallScreen, setSmallScreen] = useState(false);
   useEffect(() => {
     const handleResize = () => {
-      setSmallScreen(figureSmallScreen());
+      setSmallScreen(figureSmallScreen(descriptionRef.current));
     };
     window.addEventListener("resize", handleResize);
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-  }, []);
+  }, [descriptionRef]);
 
   return isSmallScreen;
 };

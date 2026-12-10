@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`<TablePaginationControls /> renders table pagination controls and matches the snapshot 1`] = `
 [
@@ -25,7 +25,7 @@ exports[`<TablePaginationControls /> renders table pagination controls and match
 <input
   aria-invalid="false"
   class="p-form-validation__input u-no-margin--bottom pagination-input"
-  id="paginationPageInput"
+  id="paginationPageInput-_r_0_"
   max="5"
   min="1"
   type="number"
