@@ -2,7 +2,7 @@ import Button, { ButtonProps } from "components/Button";
 import Icon from "components/Icon";
 import Input from "components/Input";
 import Select from "components/Select";
-import React, { ChangeEvent, HTMLAttributes, useRef } from "react";
+import React, { ChangeEvent, HTMLAttributes, useId, useRef } from "react";
 import classnames from "classnames";
 import {
   generatePagingOptions,
@@ -68,6 +68,7 @@ const TablePaginationControls = ({
   visibleCount,
   ...divProps
 }: Props): React.JSX.Element => {
+  const id = useId();
   const descriptionRef = useRef<HTMLDivElement>(null);
   const isSmallScreen = useFigureSmallScreen(descriptionRef);
 
@@ -136,6 +137,7 @@ const TablePaginationControls = ({
       {showPageInput ? (
         <>
           <Input
+            id={`paginationPageInput-${id}`}
             label={Label.PAGE_NUMBER}
             labelClassName="u-off-screen"
             className="u-no-margin--bottom pagination-input"
@@ -166,6 +168,7 @@ const TablePaginationControls = ({
         className="u-no-margin--bottom"
         label="Items per page"
         labelClassName="u-off-screen"
+        id={`itemsPerPage-${id}`}
         options={generatePagingOptions(pageLimits)}
         onChange={handlePageSizeChange}
         value={pageSize}

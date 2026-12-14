@@ -24,7 +24,7 @@ exports[`<TablePagination /> renders table pagination and matches the snapshot 1
   >
     <label
       class="u-off-screen p-form__label"
-      for="_r_0_"
+      for="paginationPageInput-_r_0_"
     >
       Page number
     </label>
@@ -35,7 +35,7 @@ exports[`<TablePagination /> renders table pagination and matches the snapshot 1
         aria-invalid="false"
         class="p-form-validation__input u-no-margin--bottom pagination-input"
         disabled=""
-        id="_r_0_"
+        id="paginationPageInput-_r_0_"
         max="1"
         min="1"
         type="number"
@@ -64,7 +64,7 @@ exports[`<TablePagination /> renders table pagination and matches the snapshot 1
   >
     <label
       class="u-off-screen p-form__label"
-      for="_r_4_"
+      for="itemsPerPage-_r_0_"
     >
       Items per page
     </label>
@@ -78,7 +78,7 @@ exports[`<TablePagination /> renders table pagination and matches the snapshot 1
           aria-describedby=""
           aria-invalid="false"
           class="p-form-validation__input u-no-margin--bottom"
-          id="_r_4_"
+          id="itemsPerPage-_r_0_"
         >
           <option
             value="50"
