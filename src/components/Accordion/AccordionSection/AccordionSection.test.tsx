@@ -105,4 +105,19 @@ describe("AccordionSection ", () => {
     expect(title.children).toHaveLength(2);
     expect(title).toHaveTextContent("Test section optional");
   });
+
+  it("moves focus to the tab when a section containing focus is collapsed", () => {
+    const props = {
+      content: <a href="#test">Link</a>,
+      sectionKey: "first-key",
+      setExpanded: jest.fn(),
+      title: "Test section",
+    };
+    const { rerender } = render(
+      <AccordionSection {...props} expanded="first-key" />,
+    );
+    screen.getByRole("link", { name: "Link" }).focus();
+    rerender(<AccordionSection {...props} expanded="other-key" />);
+    expect(screen.getByRole("tab", { name: "Test section" })).toHaveFocus();
+  });
 });
