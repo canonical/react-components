@@ -226,7 +226,10 @@ const Pagination = ({
   ...navProps
 }: Props): React.JSX.Element => {
   const isNumberedPagination =
-    !!itemsPerPage && !!totalItems && !!currentPage && !!paginate;
+    !!itemsPerPage &&
+    (totalItems === 0 || !!totalItems) &&
+    !!currentPage &&
+    !!paginate;
 
   const pageNumbers = [];
 
