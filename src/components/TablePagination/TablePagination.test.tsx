@@ -102,6 +102,25 @@ describe("<TablePagination />", () => {
     expect(currentPageInput).toHaveValue(1);
   });
 
+  it("keeps showing the current page while a new page number is typed", async () => {
+    render(<TablePagination data={dummyData} pageLimits={[2]} />);
+    const currentPageInput = screen.getByRole("spinbutton", {
+      name: "Page number",
+    });
+
+    await userEvent.click(screen.getByRole("button", { name: "Next page" }));
+    await userEvent.clear(currentPageInput);
+    expect(currentPageInput).toHaveValue(null);
+    expect(screen.getByRole("navigation")).toHaveTextContent(
+      "Showing 2 out of 5 items",
+    );
+    await userEvent.type(currentPageInput, "3");
+    expect(currentPageInput).toHaveValue(3);
+    expect(screen.getByRole("navigation")).toHaveTextContent(
+      "Showing 1 out of 5 items",
+    );
+  });
+
   it("should paginate correctly in locally controlled mode", async () => {
     render(<TablePagination data={dummyData} pageLimits={[1, 2, 5]} />);
     const incButton = screen.getByRole("button", { name: "Next page" });
