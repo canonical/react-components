@@ -2,7 +2,13 @@ import Button, { ButtonProps } from "components/Button";
 import Icon from "components/Icon";
 import Input from "components/Input";
 import Select from "components/Select";
-import React, { ChangeEvent, HTMLAttributes, useId, useRef } from "react";
+import React, {
+  ChangeEvent,
+  HTMLAttributes,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import classnames from "classnames";
 import {
   generatePagingOptions,
@@ -71,6 +77,7 @@ const TablePaginationControls = ({
   const id = useId();
   const descriptionRef = useRef<HTMLDivElement>(null);
   const isSmallScreen = useFigureSmallScreen(descriptionRef);
+  const [isPageInputEmpty, setIsPageInputEmpty] = useState(false);
 
   const totalPages = totalItems ? Math.ceil(totalItems / pageSize) : null;
   const descriptionDisplay = getDescription({
@@ -97,9 +104,16 @@ const TablePaginationControls = ({
   };
 
   const handleInputPageChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const newPage = Math.min(totalPages, Math.max(1, parseInt(e.target.value)));
-    onPageChange?.(newPage);
-    onInputPageChange?.(Number(e.target.value));
+    const { value } = e.target;
+    setIsPageInputEmpty(value === "");
+    if (value === "") {
+      return;
+    }
+    const enteredPage = Number(value);
+    onPageChange?.(
+      Math.min(totalPages ?? Infinity, Math.max(1, Math.trunc(enteredPage))),
+    );
+    onInputPageChange?.(enteredPage);
   };
 
   const handlePageSizeChange = (e: ChangeEvent<HTMLSelectElement>) => {
@@ -108,7 +122,9 @@ const TablePaginationControls = ({
 
   const isInputDisabled =
     typeof totalItems === "number" && (!totalPages || totalPages == 1);
-  const maxPageValue = typeof totalPages === "number" ? totalPages : 1;
+  if (isPageInputEmpty && (isInputDisabled || !showPageInput)) {
+    setIsPageInputEmpty(false);
+  }
 
   return (
     <div
@@ -142,11 +158,14 @@ const TablePaginationControls = ({
             labelClassName="u-off-screen"
             className="u-no-margin--bottom pagination-input"
             onChange={handleInputPageChange}
-            value={currentPage}
+            onBlur={() => setIsPageInputEmpty(false)}
+            value={
+              isPageInputEmpty && currentPage !== undefined ? "" : currentPage
+            }
             type="number"
             disabled={isInputDisabled}
             min={1}
-            max={maxPageValue}
+            max={totalPages ?? undefined}
           />{" "}
           {typeof totalPages === "number" ? (
             <div className="pagination-item-count">of&nbsp;{totalPages}</div>
