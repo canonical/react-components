@@ -90,4 +90,3 @@ describe("PasswordToggle", () => {
     expect(screen.getByRole("button", { name: Label.Show })).toHaveFocus();
   });
 });
- 
