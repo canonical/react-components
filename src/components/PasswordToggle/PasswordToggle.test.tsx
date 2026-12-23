@@ -60,6 +60,28 @@ describe("PasswordToggle", () => {
     expect(screen.getByLabelText("password")).toHaveAccessibleDescription(help);
   });
 
+  it("sets required on the input", () => {
+    render(<PasswordToggle id="test-id" label="password" required />);
+    expect(screen.getByLabelText("password")).toBeRequired();
+  });
+
+  it("does not set required on the input by default", () => {
+    render(<PasswordToggle id="test-id" label="password" />);
+    expect(screen.getByLabelText("password")).not.toBeRequired();
+  });
+
+  it("blocks an empty form submit when required", async () => {
+    const onSubmit = jest.fn((event) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <PasswordToggle id="test-id" label="password" required />
+        <button type="submit">Send</button>
+      </form>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("focuses the field before the toggle button", async () => {
     render(<PasswordToggle label="password" id="test-id" />);
     await userEvent.tab();
@@ -68,3 +90,4 @@ describe("PasswordToggle", () => {
     expect(screen.getByRole("button", { name: Label.Show })).toHaveFocus();
   });
 });
+ 

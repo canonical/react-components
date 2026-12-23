@@ -131,6 +131,7 @@ const PasswordToggle = React.forwardRef<HTMLInputElement, Props>(
             readOnly={readOnly}
             ref={ref}
             type={isPassword ? "password" : "text"}
+             required={required}
             {...inputProps}
           />
           <div className="p-form-password-toggle">
