@@ -222,7 +222,7 @@ export const MultiSelectDropdown: React.FC<MultiSelectDropdownProps> = ({
  */
 export const MultiSelect: React.FC<MultiSelectProps> = ({
   disabled,
-  selectedItems: externalSelectedItems = [],
+  selectedItems: externalSelectedItems,
   label,
   listSelected = true,
   onItemsUpdate,
@@ -267,7 +267,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   const [internalSelectedItems, setInternalSelectedItems] = useState<
     MultiSelectItem[]
   >([]);
-  const selectedItems = externalSelectedItems || internalSelectedItems;
+  const selectedItems = externalSelectedItems ?? internalSelectedItems;
   const helpId = useId();
 
   const updateFilter = (value: string) => {
