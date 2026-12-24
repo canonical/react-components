@@ -9,7 +9,7 @@ import React, {
 
 import FilterPanelSection from "./FilterPanelSection";
 import Chip from "../Chip";
-import { overflowingChipsCount, isChipInArray } from "./utils";
+import { overflowingChipsCount, isChipInArray, isSameChip } from "./utils";
 import type { SearchAndFilterChip, SearchAndFilterData } from "./types";
 import { useOnEscapePressed, useWindowFitment } from "hooks";
 
@@ -135,9 +135,7 @@ const SearchAndFilter = ({
       setSearchTerm("");
     } else {
       const updatedCurrentSelected = currentSelected.filter(
-        (currentSelectedChip) => {
-          return currentSelectedChip.value !== chip.value;
-        },
+        (currentSelectedChip) => !isSameChip(currentSelectedChip, chip),
       );
       setSearchData(updatedCurrentSelected);
     }

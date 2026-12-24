@@ -430,6 +430,56 @@ describe("Search and filter", () => {
     expect(onPanelToggle).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["has a different lead", { lead: "Owner", value: "Google" }],
+    ["has no lead", { value: "Google" }],
+    ["has a lead in a different case", { lead: "cloud", value: "Google" }],
+    ["has a value in a different case", { lead: "Cloud", value: "google" }],
+    ["is quoted free text", { value: "Google", quoteValue: true }],
+  ])(
+    "keeps a similar chip selected when it %s and another chip is deselected",
+    async (_, similarChip) => {
+      const returnSearchData = jest.fn();
+      const chip = { lead: "Cloud", value: "Google" };
+      render(
+        <SearchAndFilter
+          filterPanelData={[{ id: 0, heading: "Providers", chips: [chip] }]}
+          returnSearchData={returnSearchData}
+          existingSearchData={[similarChip, chip]}
+        />,
+      );
+      await userEvent.click(
+        screen.getByRole("searchbox", { name: Label.AddFilter }),
+      );
+      await userEvent.click(
+        within(screen.getByRole("group", { name: "Providers" })).getByRole(
+          "button",
+        ),
+      );
+      expect(returnSearchData).toHaveBeenLastCalledWith([similarChip]);
+    },
+  );
+
+  it("keeps a chip with a lead when matching free text is submitted twice", async () => {
+    const returnSearchData = jest.fn();
+    const chip = { lead: "Owner", value: "Google" };
+    render(
+      <SearchAndFilter
+        filterPanelData={sampleData}
+        returnSearchData={returnSearchData}
+        existingSearchData={[chip]}
+      />,
+    );
+    const searchbox = screen.getByRole("searchbox", { name: Label.AddFilter });
+    await userEvent.type(searchbox, "Google{Enter}");
+    expect(returnSearchData).toHaveBeenLastCalledWith([
+      chip,
+      { value: "Google", quoteValue: true },
+    ]);
+    await userEvent.type(searchbox, "Google{Enter}");
+    expect(returnSearchData).toHaveBeenLastCalledWith([chip]);
+  });
+
   it("renders section titles with the configured heading level", async () => {
     const returnSearchData = jest.fn();
     render(
