@@ -267,7 +267,7 @@ const CustomSelectDropdown: FC<Props> = ({
       event.nativeEvent.stopImmediatePropagation();
     }
 
-    if (upDownKeys.includes(event.key)) {
+    if (upDownKeys.includes(event.key) && firstEnabledOptionIndex !== -1) {
       setHighlightedOptionIndex((prevIndex) => {
         const goingUp = event.key === "ArrowUp";
         return getNextOptionIndex(

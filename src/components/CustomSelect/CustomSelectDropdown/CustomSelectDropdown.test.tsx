@@ -353,6 +353,22 @@ describe("CustomSelectDropdown", () => {
       });
 
       it.each(["ArrowUp", "ArrowDown"])(
+        "starts at the first enabled option when options load after %s",
+        (key) => {
+          const { onSelect, press, update } = setup({
+            options: [],
+            searchable: "async",
+            onSearch: jest.fn(),
+          });
+
+          press(key);
+          update({ options: [alpha, beta, gamma] });
+          press("Enter");
+          expect(onSelect.mock.calls).toEqual([["b"]]);
+        },
+      );
+
+      it.each(["ArrowUp", "ArrowDown"])(
         "stays on the enabled option when %s only leads to disabled ones",
         (key) => {
           const { onSelect, press } = setup({ options: [alpha, beta, gamma] });
