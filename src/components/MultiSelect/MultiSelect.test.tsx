@@ -473,3 +473,13 @@ it("can change search button type to 'button'", async () => {
   const searchButton = screen.getByRole("button", { name: /search/i });
   expect(searchButton).toHaveAttribute("type", "button");
 });
+
+it("keeps track of selected items when selectedItems is not passed", async () => {
+  render(<MultiSelect items={items} />);
+  await userEvent.click(screen.getByRole("combobox"));
+  await userEvent.click(screen.getByRole("checkbox", { name: "item one" }));
+  expect(screen.getByRole("checkbox", { name: "item one" })).toBeChecked();
+  await userEvent.click(screen.getByRole("checkbox", { name: "item two" }));
+  expect(screen.getByRole("checkbox", { name: "item one" })).toBeChecked();
+  expect(screen.getByRole("checkbox", { name: "item two" })).toBeChecked();
+});
