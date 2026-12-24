@@ -20,6 +20,9 @@ export const overflowingChipsCount = (
   return overflowChips;
 };
 
+export const isSameChip = (a: SearchAndFilterChip, b: SearchAndFilterChip) =>
+  a.lead === b.lead && a.value === b.value;
+
 /**
  * Check if supplied chip object already exists in searchData prop
  * @param {Object} chip - A chip object {lead: 'foo', value: 'bar'}
@@ -28,8 +31,4 @@ export const overflowingChipsCount = (
 export const isChipInArray = (
   chip: SearchAndFilterChip,
   existingArr: SearchAndFilterChip[],
-) =>
-  existingArr?.some(
-    (searchDataItem) =>
-      searchDataItem.lead === chip.lead && searchDataItem.value === chip.value,
-  );
+) => existingArr?.some((searchDataItem) => isSameChip(searchDataItem, chip));
