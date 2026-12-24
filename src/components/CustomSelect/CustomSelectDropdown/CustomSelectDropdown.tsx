@@ -181,7 +181,9 @@ const CustomSelectDropdown: FC<Props> = ({
 }) => {
   const [search, setSearch] = useState("");
   // track highlighted option index for keyboard actions
-  const [highlightedOptionIndex, setHighlightedOptionIndex] = useState(0);
+  const [highlightedOptionIndex, setHighlightedOptionIndex] = useState<
+    number | null
+  >(null);
   // use ref to keep a reference to all option HTML elements so we do not need to make DOM calls later for scrolling
   const optionsRef = useRef<HTMLLIElement[]>([]);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -216,14 +218,6 @@ const CustomSelectDropdown: FC<Props> = ({
   useLayoutEffect(handleResize, []);
   useListener(window, handleResize, "resize");
 
-  // track selected index from key board action and scroll into view if needed
-  useEffect(() => {
-    optionsRef.current[highlightedOptionIndex]?.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-    });
-  }, [highlightedOptionIndex]);
-
   const filteredOptions = onSearch
     ? options
     : options?.filter((option) => {
@@ -231,6 +225,19 @@ const CustomSelectDropdown: FC<Props> = ({
         const searchText = getOptionText(option) || option.value;
         return searchText.toLowerCase().includes(search);
       });
+
+  const firstEnabledOptionIndex = filteredOptions.findIndex(
+    (option) => !option.disabled,
+  );
+  const activeOptionIndex = highlightedOptionIndex ?? firstEnabledOptionIndex;
+
+  // track selected index from key board action and scroll into view if needed
+  useEffect(() => {
+    optionsRef.current[activeOptionIndex]?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
+  }, [activeOptionIndex]);
 
   const getNextOptionIndex = (goingUp: boolean, prevIndex: number) => {
     const increment = goingUp ? -1 : 1;
@@ -260,15 +267,18 @@ const CustomSelectDropdown: FC<Props> = ({
       event.nativeEvent.stopImmediatePropagation();
     }
 
-    if (upDownKeys.includes(event.key)) {
+    if (upDownKeys.includes(event.key) && firstEnabledOptionIndex !== -1) {
       setHighlightedOptionIndex((prevIndex) => {
         const goingUp = event.key === "ArrowUp";
-        return getNextOptionIndex(goingUp, prevIndex);
+        return getNextOptionIndex(
+          goingUp,
+          prevIndex ?? firstEnabledOptionIndex,
+        );
       });
     }
 
-    if (event.key === "Enter" && filteredOptions[highlightedOptionIndex]) {
-      onSelect(filteredOptions[highlightedOptionIndex].value);
+    if (event.key === "Enter" && filteredOptions[activeOptionIndex]) {
+      handleSelect(filteredOptions[activeOptionIndex]);
     }
 
     if (event.key === "Escape" || event.key === "Tab") {
@@ -279,7 +289,7 @@ const CustomSelectDropdown: FC<Props> = ({
   const handleSearch = (value: string) => {
     setSearch(value.toLowerCase());
     // reset selected index when search text changes
-    setHighlightedOptionIndex(0);
+    setHighlightedOptionIndex(null);
     optionsRef.current = [];
 
     if (onSearch) {
@@ -306,7 +316,7 @@ const CustomSelectDropdown: FC<Props> = ({
           "u-truncate",
           {
             disabled: option.disabled,
-            highlight: idx === highlightedOptionIndex && !option.disabled,
+            highlight: idx === activeOptionIndex && !option.disabled,
           },
         )}
         // adding option elements to a ref array makes it easier to scroll the element later
