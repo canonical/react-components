@@ -283,6 +283,128 @@ describe("CustomSelectDropdown", () => {
       expect(onSelectMock).toHaveBeenCalledWith("3");
     });
 
+    describe("with disabled options", () => {
+      const alpha = { value: "a", label: "Alpha", disabled: true };
+      const beta = { value: "b", label: "Beta" };
+      const gamma = { value: "c", label: "Gamma", disabled: true };
+
+      const setup = (props: Partial<CustomSelectDropdownProps>) => {
+        mockToggle("", () => ({}));
+        const onSelect = jest.fn();
+        const getDropdown = (
+          nextProps: Partial<CustomSelectDropdownProps> = {},
+        ) => (
+          <CustomSelectDropdown
+            {...defaultProps}
+            onSelect={onSelect}
+            {...props}
+            {...nextProps}
+          />
+        );
+        const { rerender } = render(getDropdown());
+        return {
+          onSelect,
+          press: (key: string) =>
+            fireEvent.keyDown(screen.getByRole("combobox"), { key }),
+          update: (nextProps: Partial<CustomSelectDropdownProps>) =>
+            rerender(getDropdown(nextProps)),
+        };
+      };
+
+      it("starts at the first enabled option", () => {
+        const { onSelect, press } = setup({ options: [alpha, beta, gamma] });
+
+        expect(screen.getByRole("option", { name: "Beta" })).toHaveClass(
+          "highlight",
+        );
+        press("Enter");
+        expect(onSelect.mock.calls).toEqual([["b"]]);
+      });
+
+      it("resets to the first enabled option when searching", () => {
+        const { onSelect, press } = setup({
+          options: [alpha, beta, gamma],
+          searchable: "always",
+        });
+
+        fireEvent.change(screen.getByRole("textbox"), {
+          target: { value: "beta" },
+        });
+        press("Enter");
+        expect(onSelect.mock.calls).toEqual([["b"]]);
+      });
+
+      it("starts at the first enabled option when options load after a search", () => {
+        const { onSelect, press, update } = setup({
+          options: [],
+          searchable: "async",
+          onSearch: jest.fn(),
+        });
+
+        fireEvent.change(screen.getByRole("textbox"), {
+          target: { value: "beta" },
+        });
+        press("Enter");
+        expect(onSelect).not.toHaveBeenCalled();
+
+        update({ options: [alpha, beta, gamma] });
+        press("Enter");
+        expect(onSelect.mock.calls).toEqual([["b"]]);
+      });
+
+      it.each(["ArrowUp", "ArrowDown"])(
+        "stays on the enabled option when %s only leads to disabled ones",
+        (key) => {
+          const { onSelect, press } = setup({ options: [alpha, beta, gamma] });
+
+          press(key);
+          press("Enter");
+          expect(onSelect.mock.calls).toEqual([["b"]]);
+        },
+      );
+
+      it("does not select a hovered disabled option with Enter", () => {
+        const { onSelect, press } = setup({ options: [alpha, beta, gamma] });
+
+        fireEvent.mouseMove(screen.getByRole("option", { name: "Gamma" }));
+        press("Enter");
+        expect(onSelect).not.toHaveBeenCalled();
+
+        press("ArrowUp");
+        press("Enter");
+        expect(onSelect.mock.calls).toEqual([["b"]]);
+      });
+
+      it("does not select an option that becomes disabled", () => {
+        const { onSelect, press, update } = setup({ options: [beta] });
+
+        press("ArrowDown");
+        update({ options: [{ ...beta, disabled: true }] });
+        press("Enter");
+        expect(onSelect).not.toHaveBeenCalled();
+      });
+
+      it("selects nothing when every option is disabled", () => {
+        const { onSelect, press } = setup({ options: [alpha, gamma] });
+
+        ["Enter", "ArrowDown", "Enter", "ArrowUp", "Enter"].forEach(press);
+        expect(onSelect).not.toHaveBeenCalled();
+      });
+
+      it("selects nothing when a search leaves only disabled options", () => {
+        const { onSelect, press } = setup({
+          options: [alpha, beta, gamma],
+          searchable: "always",
+        });
+
+        fireEvent.change(screen.getByRole("textbox"), {
+          target: { value: "delta" },
+        });
+        ["Enter", "ArrowDown", "Enter"].forEach(press);
+        expect(onSelect).not.toHaveBeenCalled();
+      });
+    });
+
     it("closes the dropdown with Escape or Tab key", () => {
       mockToggle("", () => ({}));
 

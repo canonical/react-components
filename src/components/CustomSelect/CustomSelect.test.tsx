@@ -82,6 +82,25 @@ describe("CustomSelect", () => {
     expect(option).not.toBeInTheDocument();
   });
 
+  it("does not reselect a disabled option with Enter", () => {
+    render(
+      <CustomSelect
+        name="test-select"
+        options={[
+          { value: "0", label: "Option 0", disabled: true },
+          ...options,
+        ]}
+        value="0"
+        onChange={mockOnChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button"));
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+
+    expect(mockOnChange.mock.calls).toEqual([["1"]]);
+  });
+
   it("should display the default placeholder when no option is selected", () => {
     render(<CustomSelect options={options} value={null} onChange={() => {}} />);
     expect(screen.getByText("Select an option")).toBeInTheDocument();
