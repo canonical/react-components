@@ -66,14 +66,24 @@ describe("Chip ", () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
-  it("calls onKeyDown when key pressed", async () => {
+  it("calls onClick once when Enter is pressed", async () => {
     const onClick = jest.fn();
     render(
       <Chip data-testid="chip" lead="Owner" value="Bob" onClick={onClick} />,
     );
-    const chip = screen.getByTestId("chip");
-    await userEvent.type(chip, "{enter}");
-    expect(onClick).toHaveBeenCalledWith({ lead: "Owner", value: "Bob" });
+    screen.getByTestId("chip").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls onClick once when Space is pressed", async () => {
+    const onClick = jest.fn();
+    render(
+      <Chip data-testid="chip" lead="Owner" value="Bob" onClick={onClick} />,
+    );
+    screen.getByTestId("chip").focus();
+    await userEvent.keyboard(" ");
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it("calls onClick when clicking on the chip", async () => {
