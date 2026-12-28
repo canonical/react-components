@@ -1,6 +1,6 @@
 import React, { type ReactNode } from "react";
 import { highlightSubString } from "../../utils";
-import type { KeyboardEvent, MouseEvent, HTMLProps } from "react";
+import type { MouseEvent, HTMLProps } from "react";
 import { ValueOf, PropsWithSpread } from "types";
 import classNames from "classnames";
 import { ICONS } from "../Icon";
@@ -102,17 +102,6 @@ const Chip = ({
   value,
   ...props
 }: Props): React.JSX.Element => {
-  // When user tabs over chip and presses Enter or Space key, chip will trigger
-  // click functionality
-  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    // The " " value is what is returned for the spacebar
-    if (e.key === " " || e.key === "Enter") {
-      if (typeof onClick === "function") {
-        onClick({ lead: lead, value: value });
-      }
-    }
-  };
-
   const chipValue = highlightSubString(value, subString).text;
 
   const chipContent = (
@@ -174,7 +163,6 @@ const Chip = ({
         aria-pressed={selected}
         className={chipClassName}
         onClick={onClick}
-        onKeyDown={(e) => onKeyDown(e)}
         type="button"
       >
         {chipContent}
