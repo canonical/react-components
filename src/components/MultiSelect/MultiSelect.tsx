@@ -283,7 +283,17 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   };
 
   const updateItems = (newItems: MultiSelectItem[]) => {
-    const uniqueItems = Array.from(new Set(newItems));
+    // Keep the first item for each value to preserve already selected items.
+    const uniqueItemsByValue = new Map<
+      MultiSelectItem["value"],
+      MultiSelectItem
+    >();
+    newItems.forEach((item) => {
+      if (!uniqueItemsByValue.has(item.value)) {
+        uniqueItemsByValue.set(item.value, item);
+      }
+    });
+    const uniqueItems = Array.from(uniqueItemsByValue.values());
     setInternalSelectedItems(uniqueItems);
     onItemsUpdate && onItemsUpdate(uniqueItems);
   };
