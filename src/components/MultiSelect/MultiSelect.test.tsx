@@ -1,8 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 
-import { MultiSelect } from "./MultiSelect";
+import { MultiSelect, MultiSelectItem } from "./MultiSelect";
 
 const items = [
   { label: "item one", value: 1 },
@@ -472,4 +472,134 @@ it("can change search button type to 'button'", async () => {
   await userEvent.click(screen.getByRole("combobox"));
   const searchButton = screen.getByRole("button", { name: /search/i });
   expect(searchButton).toHaveAttribute("type", "button");
+});
+
+describe("Select all with items that share a value", () => {
+  const renderControlled = (
+    initialSelectedItems: MultiSelectItem[] = [],
+    disabledItems: MultiSelectItem[] = [],
+  ) => {
+    const onItemsUpdate = jest.fn();
+    const onDeselectItem = jest.fn();
+    const ControlledMultiSelect = () => {
+      const [selectedItems, setSelectedItems] =
+        useState<MultiSelectItem[]>(initialSelectedItems);
+      return (
+        <MultiSelect
+          items={items.map((item) => ({ ...item }))}
+          selectedItems={selectedItems}
+          disabledItems={disabledItems}
+          onItemsUpdate={(newItems) => {
+            setSelectedItems(newItems);
+            onItemsUpdate(newItems);
+          }}
+          onDeselectItem={onDeselectItem}
+        />
+      );
+    };
+    render(<ControlledMultiSelect />);
+    const latest = (): MultiSelectItem[] =>
+      onItemsUpdate.mock.calls[onItemsUpdate.mock.calls.length - 1][0];
+    return { onItemsUpdate, onDeselectItem, latest };
+  };
+
+  it("does not repeat a preselected item passed as a separate object", async () => {
+    const onItemsUpdate = jest.fn();
+    render(
+      <MultiSelect
+        items={items}
+        selectedItems={[{ label: "item one", value: 1 }]}
+        onItemsUpdate={onItemsUpdate}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("combobox"));
+    await userEvent.click(screen.getByRole("button", { name: "Select all" }));
+
+    expect(onItemsUpdate).toHaveBeenCalledWith(items);
+  });
+
+  it("keeps the original preselected item", async () => {
+    const onItemsUpdate = jest.fn();
+    const preselected = { label: "custom label", value: 1 };
+    render(
+      <MultiSelect
+        items={items}
+        selectedItems={[preselected]}
+        onItemsUpdate={onItemsUpdate}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("combobox"));
+    await userEvent.click(screen.getByRole("button", { name: "Select all" }));
+
+    const result: MultiSelectItem[] = onItemsUpdate.mock.calls[0][0];
+    expect(result).toHaveLength(3);
+    expect(result[0]).toBe(preselected);
+    expect(result[1]).toBe(items[1]);
+    expect(result[2]).toBe(items[2]);
+  });
+
+  it("does not grow the selection on repeated clicks when options are rebuilt", async () => {
+    const { onItemsUpdate, latest } = renderControlled();
+
+    await userEvent.click(screen.getByRole("combobox"));
+    const selectAll = screen.getByRole("button", { name: "Select all" });
+    await userEvent.click(selectAll);
+    expect(latest()).toEqual(items);
+    const firstSelection = latest();
+
+    await userEvent.click(selectAll);
+    await userEvent.click(selectAll);
+
+    expect(onItemsUpdate).toHaveBeenCalledTimes(3);
+    expect(latest()).toEqual(items);
+    latest().forEach((item, index) => {
+      expect(item).toBe(firstSelection[index]);
+    });
+  });
+
+  it("keeps selected disabled items and does not add unselected disabled items", async () => {
+    const preselected = { label: "item one", value: 1 };
+    const enabledPreselected = { label: "item two", value: 2 };
+    const { latest } = renderControlled(
+      [preselected, enabledPreselected],
+      [
+        { label: "item one", value: 1 },
+        { label: "other", value: 3 },
+      ],
+    );
+
+    await userEvent.click(screen.getByRole("combobox"));
+    await userEvent.click(screen.getByRole("button", { name: "Select all" }));
+
+    expect(latest()).toEqual([preselected, enabledPreselected]);
+    expect(latest()[0]).toBe(preselected);
+    expect(latest()[1]).toBe(enabledPreselected);
+    expect(screen.getByRole("checkbox", { name: "other" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "other" })).toBeDisabled();
+  });
+
+  it("still deselects individual items and clears the selection", async () => {
+    const preselected = { label: "custom label", value: 1 };
+    const disabledItem = { label: "other", value: 3 };
+    const { latest, onDeselectItem } = renderControlled(
+      [preselected, disabledItem],
+      [{ label: "other", value: 3 }],
+    );
+
+    await userEvent.click(screen.getByRole("combobox"));
+    await userEvent.click(screen.getByRole("button", { name: "Select all" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "item one" }));
+
+    expect(latest()).toEqual([disabledItem, items[1]]);
+    expect(onDeselectItem).toHaveBeenCalledWith(items[0]);
+    expect(
+      screen.getByRole("checkbox", { name: "item one" }),
+    ).not.toBeChecked();
+
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(latest()).toEqual([disabledItem]);
+    expect(latest()[0]).toBe(disabledItem);
+  });
 });
