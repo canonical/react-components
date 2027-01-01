@@ -1,11 +1,11 @@
 defaults: &defaults
   docker:
-    - image: cimg/node:22.16-browsers
+    - image: cimg/node:22.24-browsers
 
 version: 2.1
 
 orbs:
-  browser-tools: circleci/browser-tools@2.4.2
+  browser-tools: circleci/browser-tools@2.4.3
 
 jobs:
   percy:
