@@ -1,6 +1,6 @@
 defaults: &defaults
   docker:
-    - image: cimg/node:22.16-browsers
+    - image: cimg/node:26.15-browsers
 
 version: 2.1
 
