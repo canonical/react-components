@@ -2,7 +2,7 @@
 
 # Build stage: Install yarn dependencies
 # ===
-FROM node:25 AS yarn-dependencies
+FROM node:26 AS yarn-dependencies
 WORKDIR /srv
 ADD package.json .
 ADD yarn.lock .
@@ -19,7 +19,7 @@ RUN yarn run build-docs
 
 # Build the production image
 # ===
-FROM ubuntu:noble
+FROM ubuntu:resolute
 
 # Set up environment
 ENV LANG C.UTF-8
